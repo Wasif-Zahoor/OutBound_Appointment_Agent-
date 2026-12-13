@@ -2,7 +2,7 @@
 
 ## Overview
 
-A sophisticated automated outbound calling system that uses AI to remind patients of upcoming appointments and confirm attendance. The system leverages LiveKit for real-time audio communication, Twilio for PSTN telephony, and OpenAI's cutting-edge models for speech recognition, natural language understanding, and speech synthesis. Sofia, the AI agent, engages patients in natural conversations to confirm appointments, handle rescheduling requests, and gracefully manage call scenarios.
+An outbound calling system that uses AI to remind patients of upcoming appointments and confirm attendance. It uses LiveKit for real-time audio, Twilio for phone calls over SIP, and OpenAI models for speech recognition, conversation and speech synthesis. Sofia, the AI agent, asks patients to confirm or cancel, points them to the clinic's number if they want to reschedule, and handles unclear answers and unanswered calls.
 
 ## Architecture
 
@@ -44,12 +44,12 @@ A sophisticated automated outbound calling system that uses AI to remind patient
 
 | Component  | Technology               | Reason                                                   |
 |------------|--------------------------|----------------------------------------------------------|
-| STT        | OpenAI Whisper v1        | Proven accuracy, fast inference, telephony-optimized    |
+| STT        | OpenAI Whisper v1        | Good accuracy on phone audio                             |
 | LLM        | GPT-4o-mini              | Low latency (critical for real-time), cost-efficient     |
 | TTS        | gpt-4o-mini-tts          | Natural voice synthesis, native SDK integration         |
-| Telephony  | Twilio                   | Industry-standard PSTN, reliable SIP bridging           |
+| Telephony  | Twilio                   | Widely used phone carrier, SIP trunk into LiveKit        |
 | Media Mgmt | LiveKit Cloud            | Built-in agent pipeline, VAD, SIP support, real-time    |
-| Backend    | FastAPI + Uvicorn        | Async-first, high performance, clean API design         |
+| Backend    | FastAPI + Uvicorn        | Async-first, clean API design                            |
 | Frontend   | React 18 + Vite          | Component-based, fast HMR, modern dev experience        |
 | VAD        | Silero VAD               | Lightweight, offline voice activity detection           |
 
@@ -63,27 +63,25 @@ A sophisticated automated outbound calling system that uses AI to remind patient
 
 ### Why Whisper v1?
 - Proven accuracy on real-world telephony audio (8kHz, 16kHz)
-- Fast inference (< 3 seconds for typical 30-second audio segments)
-- Cost-efficient for high-volume deployment
+- Low cost per minute of audio
 - Handles background noise and accents well
 
 ### Why GPT-4o-mini?
-- **Latency**: Sub-100ms response time critical for conversational naturalness
+- **Latency**: Fast enough for a natural back-and-forth on a call
 - **Capability**: Sufficient reasoning for structured appointment workflows
-- **Cost**: 10x cheaper than GPT-4 Turbo, reducing operational expenses
+- **Cost**: Much cheaper per call than larger GPT-4 models
 - **Context**: 128K context window handles multi-turn conversations
 
 ### Why gpt-4o-mini-tts?
 - Natural-sounding voice with "alloy" persona (warm, professional)
 - Native integration with livekit-agents SDK
 - Consistent voice across calls
-- No additional latency overhead
+- Runs inside the same LiveKit pipeline as STT and the LLM
 
 ### Why Twilio + SIP?
-- **Industry standard**: 99.99% uptime SLA, regulated compliance
+- **Widely used**: Standard choice for programmable phone calls
 - **SIP bridge**: LiveKit natively supports SIP participants
-- **Fallback**: SMS/email notifications if call fails
-- **Reporting**: Comprehensive CDR (Call Detail Records) for analytics
+- **Reporting**: Call logs in the Twilio console
 
 ### Why in-memory call store?
 - **Development**: Fast iteration without database setup
